@@ -26,7 +26,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"MusicGroup","name":"Dysphunktional","url":"https://dysphunktional.be/","image":"https://dysphunktional.be/img/og-image.jpg","description":"Funk- en psychedelic coverband uit Lede (Oost-Vlaanderen). Groovy rhythms, cosmic vibes.","location":{"@type":"Place","name":"Lede","address":{"@type":"PostalAddress","addressLocality":"Lede","addressRegion":"Oost-Vlaanderen","addressCountry":"BE"}},"genre":["Funk","Psychedelic funk","Psychedelic rock"],"email":"dysphunktionalband@gmail.com","telephone":"+32 485 02 39 29",
+{"@context":"https://schema.org","@type":"MusicGroup","name":"Dysphunktional","url":"https://dysphunktional.be/","image":"https://dysphunktional.be/img/og-image.jpg","description":"Funk- en psychedelic coverband uit Lede (Oost-Vlaanderen). Groovy rhythms, cosmic vibes.","location":{"@type":"Place","name":"Lede","address":{"@type":"PostalAddress","addressLocality":"Lede","addressRegion":"Oost-Vlaanderen","addressCountry":"BE"}},"genre":["Funk","Soul","Psychedelic funk","Psychedelic rock"],"areaServed":{"@type":"AdministrativeArea","name":"Oost-Vlaanderen"},"email":"dysphunktionalband@gmail.com","telephone":"+32 485 02 39 29",
 "sameAs":["https://www.facebook.com/dysphunktional","https://www.instagram.com/dysphunktional.band/","https://www.youtube.com/@Dysphunktionalband","https://vi.be/platform/dysphunktional"],
 "member":[{"@type":"OrganizationRole","roleName":"Leadzang","member":{"@type":"Person","name":"Kim"}},{"@type":"OrganizationRole","roleName":"Trompet","member":{"@type":"Person","name":"Lieven"}},{"@type":"OrganizationRole","roleName":"Saxofoon","member":{"@type":"Person","name":"Lorenz"}},{"@type":"OrganizationRole","roleName":"Drums","member":{"@type":"Person","name":"Robin"}},{"@type":"OrganizationRole","roleName":"Gitaar","member":{"@type":"Person","name":"Axel"}},{"@type":"OrganizationRole","roleName":"Toetsen","member":{"@type":"Person","name":"Isaac"}},{"@type":"OrganizationRole","roleName":"Bas","member":{"@type":"Person","name":"Tim"}}]}
 </script>
@@ -161,6 +161,22 @@ h2{font-family:var(--display);font-weight:400;font-size:clamp(2.1rem,4.2vw,3.5re
 .state{display:flex;align-items:center;gap:18px;padding:26px 0;border-top:1px solid rgba(242,232,211,.18);border-bottom:1px solid rgba(242,232,211,.18);font-size:1.2rem}
 .state .badge{width:44px;height:44px}
 .state .sub{display:block;color:var(--muted);font-size:1rem}
+/* earlier shows, from the same sheet: a quieter list, its dates centred in the same column as the big dates above */
+.past{max-width:880px;margin-top:clamp(48px,6vw,72px)}
+.past h3{font-family:var(--display);font-weight:400;font-size:1.6rem;line-height:1.1;margin-bottom:16px}
+.past-list li{display:grid;grid-template-columns:128px 1fr;gap:2px 28px;align-items:baseline;padding:12px 0;border-top:1px solid rgba(242,232,211,.14)}
+.past-list li[hidden]{display:none}
+/* the closing line sits on the list, not its last row, because that row can be folded away */
+.past-list{border-bottom:1px solid rgba(242,232,211,.14)}
+.past-date{text-align:center;color:var(--muted);font-size:.95rem;font-variant-numeric:tabular-nums}
+.past-info{display:flex;flex-wrap:wrap;column-gap:.75em}
+.past-what{font-weight:500}
+.past-where{color:var(--muted)}
+/* quiet text with a dotted underline, like the places in the agenda; ::after enlarges the tap area */
+.past-more{position:relative;margin-top:16px;padding:1px 0;border:0;border-bottom:1px dotted rgba(169,189,184,.6);background:none;color:var(--muted);font:inherit;cursor:pointer;transition:color .2s,border-color .2s}
+.past-more[hidden]{display:none}
+.past-more::after{content:'';position:absolute;inset:-10px -6px}
+@media (hover:hover){.past-more:hover{color:var(--mustard);border-bottom-color:var(--mustard)}}
 
 /* the band */
 .band{background:var(--sand);color:#12353b}
@@ -253,6 +269,8 @@ footer{background:var(--ink-3);padding-bottom:max(32px,env(safe-area-inset-botto
   .nav-book{display:none}
   .nav{justify-content:space-between}
   .show{grid-template-columns:84px 1fr;gap:6px 18px}
+  .past-list li{grid-template-columns:84px 1fr;gap:2px 18px}
+  .past-date{font-size:.85rem}
   .date .d{font-size:2.3rem}
   .tix{grid-column:2;justify-self:start;margin-top:6px}
   .lb{padding:56px 12px}
@@ -354,6 +372,11 @@ footer{background:var(--ink-3);padding-bottom:max(32px,env(safe-area-inset-botto
       <h2>Agenda</h2>
       <div class="shows" id="shows" aria-live="polite">
         <p class="state"><span class="badge" aria-hidden="true"></span><span>Agenda laden…</span></p>
+      </div>
+      <div class="past" id="past" hidden>
+        <h3>Hier speelden we al</h3>
+        <ul class="past-list" id="past-list"></ul>
+        <button class="past-more" id="past-more" type="button" aria-controls="past-list" aria-expanded="false" hidden>Bekijk alle optredens</button>
       </div>
     </div>
   </section>
@@ -522,24 +545,24 @@ footer{background:var(--ink-3);padding-bottom:max(32px,env(safe-area-inset-botto
   // gallery photos live in img/gallery/ as <name>-400.jpg, -720.jpg, -1080.jpg (grid, by width) and <name>-xl.jpg
   // (lightbox, fits 2048x1536). The order keeps the 3 desktop columns and the 2 phone columns about equally long.
   var IMG_BASE = 'img/gallery/';
-  // [name, height when 720 wide]
+  // [name, height when 720 wide, what's in the photo (alt text, also read by Google)]
   var PHOTOS = [
-    ['groepsfoto-houtem', 489],
-    ['gitaar-tapijt', 1280],
-    ['trouw-tent', 530],
-    ['sax-zang-paars', 768],
-    ['trompet-blauw', 480],
-    ['toetsen-koptelefoon', 480],
-    ['podium-rood', 540],
-    ['publiek-patershol', 540],
-    ['gitaar-blauw', 480],
-    ['bas-zonnebril', 480],
-    ['zaal-zwartwit', 960],
-    ['drums-terras', 448],
-    ['trompet-trombone', 960],
-    ['zang-zwartwit', 1080],
-    ['toetsen-terras', 480],
-    ['sax-blauw', 466]
+    ['groepsfoto-houtem', 489, 'De zeven bandleden van Dysphunktional in hun jumpsuits op het podium in Sint-Lievens-Houtem'],
+    ['gitaar-tapijt', 1280, 'Axel met zijn rode gitaar op het podium'],
+    ['trouw-tent', 530, 'Dysphunktional live op een trouwfeest, in een feesttent met lichtjes'],
+    ['sax-zang-paars', 768, 'Lorenz op saxofoon en Kim aan de micro, in paars licht'],
+    ['trompet-blauw', 480, 'Lieven op trompet, met de saxofoon van Lorenz ernaast'],
+    ['toetsen-koptelefoon', 480, 'Isaac met koptelefoon achter de toetsen'],
+    ['podium-rood', 540, 'Dysphunktional op een groot podium in rood en blauw licht'],
+    ['publiek-patershol', 540, 'Volle straat voor Dysphunktional op de Patersholfeesten in Gent'],
+    ['gitaar-blauw', 480, 'Axel op gitaar in blauw licht'],
+    ['bas-zonnebril', 480, 'Tim met zonnebril op bas'],
+    ['zaal-zwartwit', 960, 'Dysphunktional live in een zaal, in zwart-wit'],
+    ['drums-terras', 448, 'Robin achter de drums, buiten op een terras'],
+    ['trompet-trombone', 960, 'Lieven met hoedje op trombone'],
+    ['zang-zwartwit', 1080, 'Kim zingt, met de blazers achter haar, in zwart-wit'],
+    ['toetsen-terras', 480, 'Isaac op de toetsen, buiten op een terras'],
+    ['sax-blauw', 466, 'Lorenz op saxofoon in blauw licht']
   ];
   var MONTHS = ['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'];
   var DAYS = ['zo','ma','di','wo','do','vr','za'];
@@ -644,11 +667,11 @@ footer{background:var(--ink-3);padding-bottom:max(32px,env(safe-area-inset-botto
     return rows;
   }
 
+  // every show of this band in the sheet, past and upcoming, oldest first
   function toShows(csv){
     var rows = parseCSV(csv);
     if (!rows.length) return [];
     var head = rows[0].map(function(h){ return h.trim().toLowerCase(); });
-    var today = new Date(); today.setHours(0,0,0,0);
     var out = [];
     rows.slice(1).forEach(function(r){
       var o = {};
@@ -657,7 +680,6 @@ footer{background:var(--ink-3);padding-bottom:max(32px,env(safe-area-inset-botto
       var p = o.date.split('-').map(Number);
       if (p.length !== 3 || !p[0] || !p[1] || !p[2]) return;
       var d = new Date(p[2], p[1]-1, p[0]);
-      if (d < today) return;
       o._date = d;
       out.push(o);
     });
@@ -742,10 +764,52 @@ footer{background:var(--ink-3);padding-bottom:max(32px,env(safe-area-inset-botto
     });
   }
 
+  // earlier shows, newest first. Private parties stay out; the public ones show what kind of feest it was and where.
+  // Only the biggest shows are in view at first; "Bekijk alle optredens" opens the others
+  // in between them and "Toon minder" folds them away again (they stay in the page, so Google still reads them).
+  var FEATURED = [
+    '2026-09-05', // Kermis, Lolpop, Wichelen
+    '2026-08-14', // Patersholfeesten, Patershol, Gent
+    '2026-06-27'  // Zomerjaarmarkt, Sint-Lievens-Houtem
+  ];
+  function isoDate(d){ return d.getFullYear() + '-' + ('0' + (d.getMonth()+1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  var pastBox = document.getElementById('past'), pastList = document.getElementById('past-list'), pastMore = document.getElementById('past-more');
+  function setPastOpen(open){
+    pastList.querySelectorAll('.folded').forEach(function(li){ li.hidden = !open; });
+    pastMore.setAttribute('aria-expanded', open ? 'true' : 'false');
+    pastMore.textContent = open ? 'Toon minder' : 'Bekijk alle optredens';
+  }
+  pastMore.addEventListener('click', function(){ setPastOpen(pastMore.getAttribute('aria-expanded') !== 'true'); });
+  function renderPast(shows){
+    pastList.textContent = '';
+    // without any featured show among them (say the dates above were changed), all shows are simply listed
+    var anyFeatured = shows.some(function(s){ return FEATURED.indexOf(isoDate(s._date)) !== -1; }), folded = 0;
+    shows.forEach(function(s){
+      var d = s._date, li = el('li');
+      if (anyFeatured && FEATURED.indexOf(isoDate(d)) === -1){ li.className = 'folded'; folded++; }
+      li.appendChild(el('span', 'past-date', d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear()));
+      var what = s.project || 'Optreden', info = el('span', 'past-info');
+      info.appendChild(el('span', 'past-what', what));
+      // the venue is left out when it only repeats the name of the event (Zomerjaarmarkt, Zomerjaarmarkt)
+      var where = [s.venue, s.location].filter(function(v){ return v && v !== what; }).join(', ');
+      if (where) info.appendChild(el('span', 'past-where', where));
+      li.appendChild(info);
+      pastList.appendChild(li);
+    });
+    if (folded) setPastOpen(false);
+    pastMore.hidden = !folded;
+    pastBox.hidden = !shows.length;
+  }
+
   var showsHost = document.getElementById('shows');
   fetch(SHEET_URL)
     .then(function(r){ if (!r.ok) throw new Error(r.status); return r.text(); })
-    .then(function(csv){ renderShows(showsHost, toShows(csv)); })
+    .then(function(csv){
+      var shows = toShows(csv), today = new Date();
+      today.setHours(0,0,0,0);
+      renderShows(showsHost, shows.filter(function(s){ return s._date >= today; }));
+      renderPast(shows.filter(function(s){ return s._date < today && (s.private || '').toUpperCase() !== 'TRUE'; }).reverse());
+    })
     .catch(function(){ message(showsHost, 'De agenda kon niet geladen worden.', 'Probeer het later opnieuw.'); });
 
   /* ---------- photo gallery + lightbox ---------- */
@@ -761,7 +825,7 @@ footer{background:var(--ink-3);padding-bottom:max(32px,env(safe-area-inset-botto
     img.srcset = url + '400.jpg 400w, ' + url + '720.jpg 720w, ' + url + '1080.jpg 1080w';
     img.sizes = '(max-width:1000px) 50vw, 390px';
     img.width = 720; img.height = photo[1];
-    img.alt = '';
+    img.alt = photo[2];
     img.loading = 'lazy';
     img.onerror = function(){ b.hidden = true; };
     b.appendChild(img);
@@ -773,7 +837,7 @@ footer{background:var(--ink-3);padding-bottom:max(32px,env(safe-area-inset-botto
   function show(i){
     cur = (i + PHOTOS.length) % PHOTOS.length;
     lbImg.src = IMG_BASE + PHOTOS[cur][0] + '-xl.jpg';
-    lbImg.alt = 'Foto ' + (cur+1) + ' van ' + PHOTOS.length;
+    lbImg.alt = PHOTOS[cur][2];
     lbCount.textContent = (cur+1) + ' / ' + PHOTOS.length;
     // fetch the photos on either side now, so the next swipe or click shows them instantly
     [cur+1, cur-1].forEach(function(j){ new Image().src = IMG_BASE + PHOTOS[(j + PHOTOS.length) % PHOTOS.length][0] + '-xl.jpg'; });
